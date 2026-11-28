@@ -1,4 +1,4 @@
-import { blogURL } from '@/lib/urls'
+import { blogURL, localMediaPath, mainOrigin } from '@/lib/urls'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -12,7 +12,7 @@ export default function FeaturedPosts({ posts }) {
     <ToolSticker brand="growth" className="growth-doodle" /><header className="featured-posts-heading"><ToolSticker brand="claude" className="featured-tool" /><p className="eyebrow">04 / IDEAS WORTH SHARING</p><h2 id="featured-posts-title">Featured blog posts<span>.</span></h2><p>Notes on building products, understanding people, and learning along the way.</p></header>
     <div className={'featured-posts-grid' + (posts.length === 1 ? ' has-single-post' : '')}>{posts.map((post, index) => {
       const cover = typeof post.cover === 'object' && post.cover
-      const coverSrc = cover?.sizes?.card?.url || cover?.url
+      const coverSrc = localMediaPath(cover?.sizes?.card?.url || cover?.url, mainOrigin())
       const category = typeof post.category === 'object' && post.category
       return <MotionCard className="featured-post-card" key={post.id} tilt={index % 2 ? 0.5 : -0.5}>
         <Link href={blogURL(post.slug)} className="featured-post-link">

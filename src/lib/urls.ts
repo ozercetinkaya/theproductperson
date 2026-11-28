@@ -16,9 +16,10 @@ function legacyRailwayPath(value: string) {
   return value
 }
 
-export function localMediaPath(value?: string | null) {
+export function localMediaPath(value?: string | null, origin?: string) {
   if (!value) return value
-  const path = legacyRailwayPath(value)
+  const url = origin ? URL.parse(value) : null
+  const path = url && url.origin === origin ? url.pathname + url.search : legacyRailwayPath(value)
   return path.startsWith('/api/media/file/') ? path : value
 }
 export function blogOrigin() {

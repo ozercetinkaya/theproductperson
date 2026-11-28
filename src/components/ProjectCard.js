@@ -2,11 +2,12 @@ import MotionCard from './MotionCard'
 import Image from 'next/image'
 import Link from 'next/link'
 import { hasCaseStudy } from '@/data/case-studies'
+import { localMediaPath, mainOrigin } from '@/lib/urls'
 import { ArrowUpRight } from 'lucide-react'
 
 export default function ProjectCard({ item, compact = false }) {
   const thumbnail = typeof item.thumbnail === 'object' ? item.thumbnail : null
-  const thumbnailSrc = thumbnail?.sizes?.hero?.url || thumbnail?.url
+  const thumbnailSrc = localMediaPath(thumbnail?.sizes?.hero?.url || thumbnail?.url, mainOrigin())
   const year = item.period && (new Date(item.period).getFullYear() || item.period)
   const caseHref = hasCaseStudy(item.caseStudySlug) ? `/projects/${item.caseStudySlug}` : null
   return <MotionCard className={'project-feature' + (compact ? ' project-compact' : '')}>
