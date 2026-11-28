@@ -50,7 +50,7 @@ export default function AnimatedPortrait() {
   }, [visible, paused, reduceMotion])
 
   return <div ref={scope} className="portrait-composition">
-    <div className="portrait-halo"><div className="portrait-image-motion"><Image className="hero-portrait" src="/ozer-photo-hero.png" width={600} height={800} alt="Özer Çetinkaya, smiling with his arms crossed" priority onLoad={() => setPhotoReady(true)} sizes="(max-width: 600px) 85vw, (max-width: 900px) 420px, 480px" /></div></div>
+    <div className="portrait-halo"><div className="portrait-image-motion"><Image className="hero-portrait" src="/ozer-photo-hero.png" width={600} height={800} alt="Özer Çetinkaya, smiling with his arms crossed" priority fetchPriority="high" onLoad={() => setPhotoReady(true)} sizes="(max-width: 600px) 85vw, (max-width: 900px) 420px, 480px" /></div></div>
     <div className="portrait-note"><Sparkles size={22} aria-hidden="true" /><span>Curiosity is<br /><strong>part of the job.</strong></span></div>
     <div className="portrait-name" aria-hidden="true">Özer <span>↖</span></div>
     <div className="portrait-tag">Product thinking. Human touch.</div>
