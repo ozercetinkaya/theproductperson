@@ -2,9 +2,10 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 import path from 'node:path'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  // Databases that already ran the original project seed still need these columns.
   await db.execute(sql`
-   ALTER TABLE "projects" ADD COLUMN "case_study_slug" varchar;
-  ALTER TABLE "_projects_v" ADD COLUMN "version_case_study_slug" varchar;
+  ALTER TABLE "projects" ADD COLUMN IF NOT EXISTS "case_study_slug" varchar;
+  ALTER TABLE "_projects_v" ADD COLUMN IF NOT EXISTS "version_case_study_slug" varchar;
   CREATE UNIQUE INDEX "projects_case_study_slug_idx" ON "projects" USING btree ("case_study_slug");
   CREATE INDEX "_projects_v_version_version_case_study_slug_idx" ON "_projects_v" USING btree ("version_case_study_slug");`)
   const existing = await payload.find({ collection: 'projects', req, limit: 1, where: { caseStudySlug: { equals: 'fizzhall' } } })
@@ -27,7 +28,5 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP INDEX "projects_case_study_slug_idx";
-  DROP INDEX "_projects_v_version_version_case_study_slug_idx";
-  ALTER TABLE "projects" DROP COLUMN "case_study_slug";
-  ALTER TABLE "_projects_v" DROP COLUMN "version_case_study_slug";`)
+  DROP INDEX "_projects_v_version_version_case_study_slug_idx";`)
 }
