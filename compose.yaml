@@ -1,0 +1,45 @@
+name: productperson
+services:
+  app:
+    image: productperson:local
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      BLOG_URL: ${BLOG_URL:-}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Run npm run setup first}
+      DATABASE_URI: postgresql://productperson:${POSTGRES_PASSWORD:?Run npm run setup first}@db:5432/productperson
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@theproductperson.com}
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: productperson
+      POSTGRES_USER: productperson
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U productperson -d productperson"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+volumes:
+  database:
+  media:

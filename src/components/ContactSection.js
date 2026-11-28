@@ -1,122 +1,22 @@
-"use client";
-import Image from "next/image";
-import { useState } from "react";
-import { sendContactForm } from "./contact/actions";
-import { ArrowRight } from "lucide-react";
+'use client'
 
-const ContactSection = () => {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+import { useState } from 'react'
+import { ArrowUpRight, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { sendContactForm } from './contact/actions'
+import ToolSticker from './ToolSticker'
 
-  const clientAction = async (formData) => {
-    try {
-      await sendContactForm(formData);
-      setIsSubmitted(true);
-    } catch (error) {
-      console.error("Form gönderimi başarısız oldu:", error);
-      setIsSubmitted(false); // Hata durumunda gönderimi false yap
-    }
-  };
-
-  return (
-    <section
-      id="contact"
-      className="bg-[#0095AF] text-[#332E2E] py-20 px-6 md:px-20"
-    >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-        {/* Sol: Form */}
-        <div className="w-full max-w-lg pl-6 md:pl-16">
-          <h2 className="text-4xl font-bold mb-6 text-white">Get in Touch</h2>
-          <p className="text-lg mb-8 text-white">
-            Want to collaborate or just say hello? Feel free to reach out!
-          </p>
-
-          {isSubmitted ? (
-            <div className="bg-white text-[#0095AF] p-8 rounded-xl shadow-md text-center">
-              <h3 className="text-2xl font-bold mb-4">Thanks!</h3>
-              <p>Your message has been sent successfully.</p>
-            </div>
-          ) : (
-            <form action={clientAction} className="space-y-4">
-              <input
-                type="text"
-                name="name"
-                placeholder="Your Name"
-                className="w-full p-4 border border-[#ddd] rounded-md"
-                required
-              />
-              <input
-                type="email"
-                name="email"
-                placeholder="Your Email"
-                className="w-full p-4 border border-[#ddd] rounded-md"
-                required
-              />
-              <textarea
-                name="message"
-                placeholder="Your Message"
-                className="w-full h-40 p-4 border border-[#ddd] rounded-md"
-                required
-              ></textarea>
-              <div className="flex justify-start">
-                <button
-                  type="submit"
-                  className="bg-[#FFE473] text-[#332E2E] font-semibold py-3 px-6 rounded-2xl shadow hover:bg-[#007A91] hover:text-white transition flex items-center gap-2 pr-6"
-                >
-                  Send Message
-                  <ArrowRight className="w-5 h-5 stroke-[2]" />
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        {/* Sağ: Logo & Info (mobilde daha kompakt) */}
-        <div className="w-full md:max-w-md bg-[#f8f5f2] rounded-3xl shadow-xl p-6 flex flex-col items-center text-center mx-auto md:ml-24">
-          <div className="w-[200px] h-[200px] sm:w-[220px] sm:h-[220px] relative mb-4">
-            <Image
-              src="/tpplogo2.svg"
-              alt="Logo"
-              fill
-              className="object-contain"
-            />
-          </div>
-
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-[#332E2E]">
-            TheProductPerson
-          </h3>
-          <p className="text-sm sm:text-base font-semibold text-[#333] mb-2 tracking-wide">
-            DIGITAL PRODUCT MANAGEMENT
-          </p>
-          <p className="text-xs text-gray-500 mb-4">
-            © {new Date().getFullYear()} - All rights reserved.
-          </p>
-
-          <div className="flex justify-center gap-6 text-2xl sm:text-3xl">
-            <a
-              href="https://www.instagram.com/ozercetinkaya/"
-              target="_blank"
-              className="text-[#E1306C] hover:text-pink-700 transition"
-            >
-              <i className="fab fa-instagram"></i>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/ozercetinkaya/"
-              target="_blank"
-              className="text-[#0A66C2] hover:text-blue-900 transition"
-            >
-              <i className="fab fa-linkedin"></i>
-            </a>
-            <a
-              href="mailto:ozercetinka@gmail.com"
-              className="text-[#F87666] hover:text-[#e25a4f] transition"
-            >
-              <i className="fas fa-envelope"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export default ContactSection;
+export default function ContactSection({ email = 'ozercetinka@gmail.com', linkedin = 'https://www.linkedin.com/in/ozercetinkaya/' }) {
+  const [status, setStatus] = useState('idle')
+  async function submit(event) {
+    event.preventDefault()
+    if (status === 'sending') return
+    const data = new FormData(event.currentTarget)
+    setStatus('sending')
+    try { await sendContactForm(data); setStatus('success') } catch { setStatus('error') }
+  }
+  return <section id="contact" className="contact-section" aria-labelledby="contact-title"><div className="site-shell contact-grid">
+    <div className="contact-copy"><p className="eyebrow">HAVE SOMETHING IN MIND?</p><h2 id="contact-title">Good things<br />start with a<br /><span>conversation.</span></h2><p>A product challenge, a new opportunity, or just a good question. I’d love to hear from you.</p><a className="contact-email" href={'mailto:' + email}>{email} <ArrowUpRight size={22} aria-hidden="true" /></a><a className="underlined-link" href={linkedin} target="_blank" rel="noopener noreferrer">Find me on LinkedIn <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a></div>
+    <div className="contact-form-card">{status === 'success' ? <div className="contact-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Message sent.<br />Thank you!</h3><p>I’ll get back to you by email.</p><button type="button" className="neo-button button-paper" onClick={() => setStatus('idle')}>Send another message <ArrowRight size={18} aria-hidden="true" /></button></div> : <form onSubmit={submit} aria-busy={status === 'sending'}><h3>Say hello <span aria-hidden="true">↗</span></h3><div className="contact-field"><label htmlFor="contact-name">Your name</label><input id="contact-name" name="name" autoComplete="name" placeholder="Alex Taylor" maxLength={100} required /></div><div className="contact-field"><label htmlFor="contact-email">Email address</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder="alex@company.com" maxLength={254} required /></div><div className="contact-field"><label htmlFor="contact-message">What’s on your mind?</label><textarea id="contact-message" name="message" placeholder="Tell me a little about it…" rows={4} maxLength={5000} required /></div>{status === 'error' && <p className="form-error" role="alert">Your message couldn’t be sent. Please try again or <a href={'mailto:' + email}>email me directly</a>.</p>}<button type="submit" className="neo-button" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'}<ArrowUpRight size={20} aria-hidden="true" /></button><p className="form-note">Your details are only used to reply to your message.</p></form>}</div>
+    <ToolSticker brand="supabase" className="contact-tool" /><ToolSticker brand="experiments" className="experiments-doodle" />
+  </div></section>
+}

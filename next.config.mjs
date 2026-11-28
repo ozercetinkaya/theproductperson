@@ -1,42 +1,19 @@
-import { setupDevPlatform } from "@cloudflare/next-on-pages/next-dev";
+import { withPayload } from '@payloadcms/next/withPayload'
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "1337",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "placeon.site",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "theproductpersonbackend-production.up.railway.app",
-        pathname: "/api/uploads/**",
-      },
-    ],
-    domains: [
-      "localhost",
-      "placehold.co",
-      "placeon.site",
-      "theproductpersonbackend-production.up.railway.app",
-    ], // opsiyonel
+export default withPayload({
+  output: 'standalone',
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: '/:path*', headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ] },
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/preview/:path*', headers: [
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'Cache-Control', value: 'private, no-store' },
+      ] },
+    ]
   },
-};
-
-if (process.env.NODE_ENV === "development") {
-  await setupDevPlatform();
-}
-
-export default nextConfig;
+})

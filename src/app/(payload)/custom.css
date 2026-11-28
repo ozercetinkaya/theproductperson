@@ -1,0 +1,10 @@
+.cms-logo { font-size: 1.8rem; font-weight: 800; letter-spacing: -.06em; }
+.cms-logo span { color: #00878a; }
+.cms-welcome { margin-bottom: 2rem; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--theme-elevation-150); border-radius: 16px; background: var(--theme-elevation-50); }
+.cms-eyebrow { font-size: .75rem; letter-spacing: .12em; font-weight: 600; }
+.cms-welcome h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.04em; margin: .8rem 0; }
+.cms-welcome > p { max-width: 65ch; line-height: 1.6; }
+.cms-quicklinks { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.cms-quicklinks a { display: inline-flex; align-items: center; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--theme-elevation-250); border-radius: 8px; text-decoration: none; font-weight: 600; }
+.cms-quicklinks a:first-child { background: #006b70; color: white; border-color: #006b70; }
+.cms-quicklinks a:focus-visible { outline: 3px solid #00878a; outline-offset: 3px; }

@@ -1,65 +1,26 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useRef, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import BlogNavigation from './BlogNavigation'
 
-export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-
-  return (
-    <nav className="bg-[#F8F5F2] shadow-md z-50 relative">
-      <div className="max-w-screen-xl mx-auto px-4 py-4 flex items-center justify-between">
-        
-        {/* Logo */}
-        <Link href="/" aria-label="Go to homepage">
-          <div className="relative w-[140px] h-[60px] sm:w-[160px] sm:h-[70px]">
-            <Image
-              src="/tpplogo2.svg"
-              alt="The Product Person Logo"
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
-        </Link>
-
-        {/* Hamburger */}
-        <button
-          className="sm:hidden flex flex-col space-y-1"
-          onClick={toggleMenu}
-          aria-label="Toggle Menu"
-        >
-          <span className="w-6 h-0.5 bg-gray-800"></span>
-          <span className="w-6 h-0.5 bg-gray-800"></span>
-          <span className="w-6 h-0.5 bg-gray-800"></span>
-        </button>
-
-        {/* Menu */}
-        <ul
-          className={`${
-            isMenuOpen ? "flex" : "hidden"
-          } sm:flex flex-col sm:flex-row absolute sm:static top-[100%] left-0 w-full sm:w-auto bg-[#F8F5F2] sm:bg-transparent items-center sm:space-x-6 px-4 py-4 sm:py-0 z-50`}
-        >
-          <li className="py-2 sm:py-0">
-            <Link href="/about" className="text-gray-800 hover:text-[#332E2E] font-bold">
-              About me
-            </Link>
-          </li>
-          <li className="py-2 sm:py-0">
-            <Link href="/blog" className="text-gray-800 hover:text-[#332E2E] font-bold">
-              Blog
-            </Link>
-          </li>
-          <li className="py-2 sm:py-0">
-            <Link href="/projects" className="text-gray-800 hover:text-[#332E2E] font-bold">
-              Projects
-            </Link>
-          </li>
-        </ul>
+export default function Navbar({ blogHost = false, blogHref = '/blog', subscribeHref = '/subscribe', mainHref = '/' }) {
+  const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+  const toggle = useRef(null)
+  const links = [{ href: '/projects', text: 'Work' }, { href: '/about', text: 'About' }, { href: blogHref, text: 'Writing' }, { href: '/cv', text: 'CV' }]
+  if (blogHost || pathname === '/subscribe' || pathname.startsWith('/blog')) return <BlogNavigation mainHref={mainHref} blogHref={blogHref} subscribeHref={subscribeHref} />
+  return <header className="site-header">
+    <div className="topline"><span>CURIOUS BY NATURE.</span><span aria-hidden="true">✳</span><span>PRODUCT PERSON BY CHOICE.</span></div>
+    <nav className="site-nav site-shell" aria-label="Main navigation" onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus() } }}>
+      <Link href="/" className="wordmark" aria-label="The Product Person home" onClick={() => setOpen(false)}><span className="wordmark-symbol" aria-hidden="true">✳</span><span>the product<br /><strong>person.</strong></span></Link>
+      <button ref={toggle} className="menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
+      <div id="main-menu" className={'nav-links' + (open ? ' is-open' : '')}>
+        {links.map(link => <Link key={link.href} href={link.href} aria-current={pathname.startsWith(link.href) ? 'page' : undefined} onClick={() => setOpen(false)}>{link.text}</Link>)}
+        <Link className="neo-button nav-contact" href="/#contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={18} aria-hidden="true" /></Link>
       </div>
     </nav>
-  );
+  </header>
 }
