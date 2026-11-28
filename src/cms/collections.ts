@@ -1,5 +1,7 @@
 import path from 'node:path'
 import type { CollectionConfig, CollectionBeforeValidateHook } from 'payload'
+import type { Media as MediaDoc } from '../payload-types'
+import { localMediaPath, mainOrigin } from '../lib/urls'
 import { ValidationError } from 'payload'
 import { adminOnly, publicRead, publishedOnly } from './access'
 import { slugify, textFromLexical } from '../lib/content-utils'
@@ -33,7 +35,7 @@ const preparePost: CollectionBeforeValidateHook = async ({ data, originalDoc, re
 
 export const Users: CollectionConfig = {
   slug: 'users', labels: { singular: 'Yönetici', plural: 'Yöneticiler' },
-  auth: { tokenExpiration: 7200, maxLoginAttempts: 5, lockTime: 600000, cookies: { sameSite: 'Lax', secure: process.env.SITE_URL?.startsWith('https://') || false } },
+  auth: { tokenExpiration: 7200, maxLoginAttempts: 5, lockTime: 600000, cookies: { sameSite: 'Lax', secure: mainOrigin().startsWith('https://') } },
   admin: { useAsTitle: 'name', group: 'Ayarlar' },
   access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly, admin: adminOnly },
   fields: [{ name: 'name', type: 'text', required: true, label: 'Ad soyad' }],
@@ -83,10 +85,23 @@ export const Categories: CollectionConfig = {
   ],
 }
 
-export const Media: CollectionConfig = {
+function normalizeMediaURLs(doc: Partial<MediaDoc>) {
+  if (doc.url) doc.url = localMediaPath(doc.url)
+  if (doc.thumbnailURL) doc.thumbnailURL = localMediaPath(doc.thumbnailURL)
+  for (const size of Object.values(doc.sizes || {})) {
+    if (size?.url) size.url = localMediaPath(size.url)
+  }
+  return doc
+}
+
+export const Media: CollectionConfig<'media'> = {
   slug: 'media', labels: { singular: 'Dosya', plural: 'Medya' },
   admin: { useAsTitle: 'alt', group: 'İçerik', description: 'Görseller ve CV. Yüklenen dosyalar herkese açık bağlantıyla sunulur; özel belge yüklemeyin.' },
   access: { read: publicRead, create: adminOnly, update: adminOnly, delete: adminOnly },
+  hooks: {
+    beforeChange: [({ data }) => normalizeMediaURLs(data)],
+    afterRead: [({ doc }) => normalizeMediaURLs(doc)],
+  },
   upload: {
     staticDir: path.resolve(process.env.MEDIA_DIR || 'media'),
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'application/pdf'],

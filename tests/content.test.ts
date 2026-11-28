@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { slugify, jsonLD, pageNumber, isHTTPUrl, readingMinutes, safeLink } from '../src/lib/content-utils'
+import { localMediaPath, mainOrigin, postCanonicalURL } from '../src/lib/urls'
 import { adminOnly, publishedOnly } from '../src/cms/access'
 
 test('slug generation handles Turkish characters and untrusted punctuation', () => {
@@ -37,4 +38,23 @@ test('article links reject executable protocols and preserve useful links', () =
   assert.equal(safeLink('//untrusted.example'), undefined)
   assert.equal(safeLink('/blog/article'), '/blog/article')
   assert.equal(safeLink('mailto:hello@example.com'), 'mailto:hello@example.com')
+})
+
+test('legacy Railway URLs resolve to the public site', (t) => {
+  const previousSite = process.env.SITE_URL
+  const previousBlog = process.env.BLOG_URL
+  t.after(() => {
+    if (previousSite === undefined) delete process.env.SITE_URL
+    else process.env.SITE_URL = previousSite
+    if (previousBlog === undefined) delete process.env.BLOG_URL
+    else process.env.BLOG_URL = previousBlog
+  })
+  process.env.SITE_URL = 'https://railway.app/'
+  delete process.env.BLOG_URL
+  assert.equal(mainOrigin(), 'https://theproductperson.com')
+  assert.equal(localMediaPath('https://railway.app/api/media/file/cover%20image.jpg'), '/api/media/file/cover%20image.jpg')
+  assert.equal(localMediaPath('https://app.up.railway.app/api/media/file/card.jpg'), '/api/media/file/card.jpg')
+  assert.equal(localMediaPath('https://cdn.example/api/media/file/cover.jpg'), 'https://cdn.example/api/media/file/cover.jpg')
+  assert.equal(postCanonicalURL('article', 'https://railway.app/blog/article'), 'https://theproductperson.com/blog/article')
+  assert.equal(postCanonicalURL('article', 'https://example.com/blog/article'), 'https://example.com/blog/article')
 })

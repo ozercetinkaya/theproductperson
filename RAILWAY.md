@@ -15,7 +15,7 @@ The repository root is `theproductperson/` locally; the GitHub repository itself
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URI` | `${{Postgres.DATABASE_URL}}` — adapt the service name if different |
-| `SITE_URL` | Exact generated HTTPS origin, then the canonical custom domain when switched |
+| `SITE_URL` | `https://theproductperson.com` for production. Use the exact generated HTTPS origin for staging. |
 | `PAYLOAD_SECRET` | Unique random secret, at least 32 characters; keep stable |
 | `MEDIA_DIR` | `/app/media` |
 | `PORT` | `3000`; use the same target port for public networking |
@@ -34,7 +34,7 @@ SMTP variables remain optional for the site, but are required for password reset
 1. Authenticate to the intended Railway account and select/create the project.
 2. Create Postgres and web; attach the media volume before the first app start.
 3. Configure secrets and initial administrator credentials without putting them in source control or chat.
-4. Allocate a Railway domain on port 3000 and set `SITE_URL` to its HTTPS origin.
+4. Allocate a Railway domain on port 3000 for staging. Set the production `SITE_URL` to `https://theproductperson.com`.
 5. Deploy the current working tree with the CLI, or push the reviewed source to a connected GitHub branch and deploy that exact commit. The repository currently contains uncommitted implementation changes; deploying the old remote branch would omit this work.
 6. Confirm health, admin login, published article, project, images, CV viewing/downloading, canonical URLs and sitemap.
 7. Enable scheduled database/media volume backups. Remove initial bootstrap credentials after login.

@@ -2,14 +2,14 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { getPost, getSettings, absoluteURL, siteURL } from '@/lib/cms'
 import { jsonLD } from '@/lib/content-utils'
 import Article from '@/components/Article'
-import { absoluteBlogURL, blogURL } from '@/lib/urls'
+import { absoluteBlogURL, blogURL, postCanonicalURL } from '@/lib/urls'
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
   const post = await getPost(slug)
   if (!post) return { title: 'Article not found', robots: { index: false } }
   const settings = await getSettings()
-  const canonical = !post.meta?.canonical || post.meta.canonical === absoluteURL(`/blog/${post.slug}`) ? absoluteBlogURL(post.slug) : post.meta.canonical
+  const canonical = postCanonicalURL(post.slug, post.meta?.canonical)
   const image = [post.meta?.image, post.cover, settings.defaultImage].find(item => typeof item === 'object' && item?.url)
   const title = post.meta?.title || `${post.title} | ${settings.siteName || 'The Product Person'}`
   const description = post.meta?.description || post.excerpt

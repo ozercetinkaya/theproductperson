@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getCMS, absoluteURL } from '@/lib/cms'
 import { headers } from 'next/headers'
-import { blogOrigin, absoluteBlogURL } from '@/lib/urls'
+import { blogOrigin, absoluteBlogURL, postCanonicalURL } from '@/lib/urls'
 import { hasCaseStudy } from '@/data/case-studies'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...(!onBlog ? mainPages : []),
     { url: absoluteBlogURL() }, { url: absoluteBlogURL('/subscribe') },
-    ...result.docs.filter(post => !post.meta?.canonical || post.meta.canonical === absoluteURL(`/blog/${post.slug}`) || post.meta.canonical === absoluteBlogURL(post.slug))
+    ...result.docs.filter(post => postCanonicalURL(post.slug, post.meta?.canonical) === absoluteBlogURL(post.slug))
       .map(post => ({ url: absoluteBlogURL(post.slug), lastModified: post.updatedAt })),
   ]
 }

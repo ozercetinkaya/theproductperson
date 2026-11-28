@@ -1,5 +1,26 @@
 // Shared by server-rendered links, metadata and the optional subdomain router.
-export const mainOrigin = () => (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+const publicOrigin = 'https://theproductperson.com'
+
+export function mainOrigin() {
+  const configured = process.env.SITE_URL?.trim()
+  const url = new URL(configured || (process.env.RAILWAY_ENVIRONMENT_ID ? publicOrigin : 'http://localhost:3000'))
+  return url.hostname === 'railway.app' ? publicOrigin : url.origin
+}
+
+function legacyRailwayPath(value: string) {
+  const url = URL.parse(value)
+  if (url && /^https?:$/.test(url.protocol) &&
+      (url.hostname === 'railway.app' || url.hostname.endsWith('.up.railway.app'))) {
+    return url.pathname + url.search + url.hash
+  }
+  return value
+}
+
+export function localMediaPath(value?: string | null) {
+  if (!value) return value
+  const path = legacyRailwayPath(value)
+  return path.startsWith('/api/media/file/') ? path : value
+}
 export function blogOrigin() {
   const value = process.env.BLOG_URL?.trim()
   if (!value) return null
@@ -19,3 +40,12 @@ export function blogURL(path = '') {
   return origin ? origin + '/p/' + suffix.replace(/^\//, '') : '/blog/' + suffix.replace(/^\//, '')
 }
 export const absoluteBlogURL = (path = '') => new URL(blogURL(path), mainOrigin()).href
+
+export function postCanonicalURL(slug: string, canonical?: string | null) {
+  const path = '/blog/' + slug
+  const current = absoluteBlogURL(slug)
+  if (!canonical || canonical === new URL(path, mainOrigin()).href || legacyRailwayPath(canonical) === path) {
+    return current
+  }
+  return canonical
+}

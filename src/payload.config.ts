@@ -14,10 +14,10 @@ import { seoExtras } from './cms/fields'
 import { migrations } from './migrations'
 import { bootstrapAdmin } from './cms/bootstrap'
 import { Subscribers } from './cms/subscribers'
-import { absoluteBlogURL } from './lib/urls'
+import { absoluteBlogURL, mainOrigin } from './lib/urls'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const serverURL = process.env.SITE_URL || 'http://localhost:3000'
+const serverURL = mainOrigin()
 if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) throw new Error('PAYLOAD_SECRET must contain at least 32 characters. Run npm run setup.')
 
 export default buildConfig({

@@ -2,9 +2,10 @@ import 'server-only'
 import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { mainOrigin } from './urls'
 
 export const getCMS = cache(() => getPayload({ config }))
-export const siteURL = () => (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+export const siteURL = mainOrigin
 export const absoluteURL = (url: string) => new URL(url, siteURL()).href
 
 export const getSettings = cache(async () => {
